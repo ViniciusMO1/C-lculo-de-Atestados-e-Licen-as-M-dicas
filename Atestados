@@ -1,0 +1,69 @@
+// Programa para calcular os dias de atestado Médico
+#include <stdio.h>
+
+// Função para verificar se um ano é bissexto
+int ehBissexto(int ano) {
+	return (ano % 4 == 0 && ano % 100 != 0) || (ano % 400 == 0);
+}
+
+// Função para obter o número de dias em um determinado mês e ano
+int diasNoMes(int mes, int ano) {
+	int dias[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	if (ehBissexto(ano)) {
+    	dias[2] = 29;
+	}
+	return dias[mes];
+}
+
+// Função para calcular a data final da licença
+void calcularDataFinal(int dia, int mes, int ano, int diasLicenca) {
+	// A licença de 1 dia é contada no próprio dia,
+	// então a licença de 'n' dias termina 'n-1' dias depois da data inicial.
+	// Exemplo: 2 dias de licença a partir do dia 26.
+	// Dia 1: 26/08
+	// Dia 2: 27/08 -> data final
+	// Então, adicionamos `diasLicenca - 1` dias.
+	diasLicenca--;
+
+	while (diasLicenca > 0) {
+    	int diasRestantesNoMes = diasNoMes(mes, ano) - dia;
+    	if (diasLicenca <= diasRestantesNoMes) {
+        	dia += diasLicenca;
+        	diasLicenca = 0;
+    	} else {
+        	diasLicenca -= diasRestantesNoMes + 1;
+        	dia = 1;
+        	mes++;
+        	if (mes > 12) {
+            	mes = 1;
+            	ano++;
+        	}
+    	}
+	}
+	printf("A sua licenca terminara em: %02d/%02d/%d\n", dia, mes, ano);
+}
+
+int main() {
+	int dia, mes, ano, diasLicenca;
+
+	printf("Digite a data de inicio da licenca (DD/MM/AAAA): ");
+	scanf("%d/%d/%d", &dia, &mes, &ano);
+
+	printf("Digite o numero de dias de licenca: ");
+	scanf("%d", &diasLicenca);
+
+	// Validação básica da data
+	if (mes < 1 || mes > 12 || dia < 1 || dia > diasNoMes(mes, ano) || ano < 1900) {
+    	printf("Data invalida!\n");
+    	return 1;
+	}
+
+	if (diasLicenca < 1) {
+    	printf("Numero de dias de licenca invalido. Deve ser pelo menos 1.\n");
+    	return 1;
+	}
+
+	calcularDataFinal(dia, mes, ano, diasLicenca);
+
+	return 0;
+}
